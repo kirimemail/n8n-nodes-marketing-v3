@@ -1,0 +1,2366 @@
+{
+  "info": {
+    "_postman_id": "bfbac2f7-5b5f-4fa9-97c7-b8415d2b6620",
+    "name": "Aplikasi KIRIM.EMAIL",
+    "description": "Welcome to KIRIM.EMAIL's Web API. The API has been built to lets you integrate KIRIM.EMAIL's functionality into any application through the easy to use public APIs. It features predictable and resource-oriented URLs and uses HTTP response codes to indicate API errors.\n\nBefore you start work on our API, you must have access to the KIRIM.EMAIL platform and the API key. This documentation will provide all information required to integrate with KIRIM.EMAIL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "23706886",
+    "_collection_link": "https://go.postman.co/collection/23706886-bfbac2f7-5b5f-4fa9-97c7-b8415d2b6620?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Getting Started",
+      "item": [
+        {
+          "name": "Authentication",
+          "item": [],
+          "description": "KIRIM.EMAIL APIs are secured using API keys. You can get the API key from the application page. Once you have the API key, you must use it generate a token. You must send your username and the API key as a request to get a authroziation token.\n\n``` php\n$time = time();\n$generated_token = hash_hmac(\"sha256\",\"YOUR USERNAME\".\"::\".\"YOUR API TOKEN\".\"::\".$time,\"YOUR API TOKEN\")\n\n```\n\nSubsequently, you must pass the authorization token recieved in the header of each method. If your API key gets compromised, it's easy to delete and create a new API key and update your environment variables with the new key. API key permissions can be set to provide access to different functions of your account, without providing access to your account as a whole.\n\nFor example, to **Get all Broadcasts** you must use the path [https://api.kirim.email/v3/broadcast](https://api.kirim.email/v3/broadcast) and pass the auth-id and the authentication token in the request headers."
+        },
+        {
+          "name": "Resource Methods",
+          "item": [],
+          "description": "KIRIM's REST APIs support the following methods:\n\n| Operation | Description |\n| --- | --- |\n| `GET` | Retrieve resource information |\n| `POST` | Creates a new resource |\n| `PUT` | Inserts or replaces a resource |\n| `DELETE` | Deletes a resource |"
+        },
+        {
+          "name": "Status Codes",
+          "item": [],
+          "description": "When you call any of the KIRIM's REST resources, the Response header returns one of the standard HTTP status codes defined in the following table.\n\n| **HTTP Status Code** | **Description** |\n| --- | --- |\n| `200 OK` | The request was successfully completed. A `200` status is returned for a successful `GET` or `POST` method. |\n| `201 Created` | The request has been fulfilled and resulted in a new resource being created. The response includes a Location header containing the canonical URI for the newly created resource. A `201` status is returned from a synchronous resource creation or an asynchronous resource creation that completed before the response was returned. |\n| `400 Bad Request` | The request could not be processed because it contains missing or invalid information (such as a validation error on an input field or a missing required value). |\n| `401 Unauthorized` | The request is not authorized. The authentication credentials included with this request are missing or invalid. |\n| `403 Forbidden` | The user cannot be authenticated. The user does not have authorization to perform this request. |\n| `404 Not Found` | The request includes a resource URI that does not exist. |\n| `409 Conflict` | The request could not be completed due to a conflict with the current state of the resource. Either the version number does not match, or a duplicate resource was requested. |\n| `500 Internal Server Error` | The server encountered an unexpected condition that prevented it from fulfilling the request. |\n| `503 Service Unavailable` | The server is unable to handle the request due to temporary overloading or maintenance of the server. The REST web application is not currently running. |"
+        },
+        {
+          "name": "Supported Query Parameters",
+          "item": [],
+          "description": "KIRIM APIs let you sort and filder collections using query parameters. Querying a REST resource is easy: you simply need to know how to talk to your web server to get back the response you want.\n\nYou can use the following query parameters to customize the response.\n\n*   `q` Query Parameter: You can use the `q` parameter to query and filter a collection resource.\n*   `finder` parameter: You can use the `finder` parameter supported by a resource to query records.\n*   `sort` parameter: You can use the sort parameter to specify a different property to sort by.\n*   Pagination parameters:\n    *   `limit` . Sets the page size.\n    *   `offset`. Determines the record number from which to start retrieval.\n    *   `totalResults`. Displays the total number of results."
+        }
+      ],
+      "description": "You can review the content in the Getting Started section to understand how you can easily use KIRIM's REST APIs:\n\n*   [Authentication](#authetication)\n*   [Resource Methods](#resource-methods)\n*   [Status Codes](#status-codes)\n*   [Supported Query Parameters](#supported-query-parameters)"
+    },
+    {
+      "name": "List",
+      "item": [
+        {
+          "name": "Get All Lists",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              },
+              {
+                "key": "Offset",
+                "value": "0",
+                "description": "(Optional) Data is limited by 100, change the offset to change the page",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/list",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "list"
+              ]
+            },
+            "description": "The method gets all lists. To format the response you receive, see **Support Query Parameters**. You must pass the user Id and the authorization token to get the lists."
+          },
+          "response": [
+            {
+              "name": "Get All List",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Auth-Id",
+                    "value": "{{username}}"
+                  },
+                  {
+                    "key": "Auth-Token",
+                    "value": "{{generated_token}}"
+                  },
+                  {
+                    "key": "Timestamp",
+                    "value": "{{unix_timestamp}}"
+                  },
+                  {
+                    "key": "Offset",
+                    "value": "0",
+                    "description": "(Optional) Data is limited by 100, change the offset to change the page",
+                    "disabled": true
+                  }
+                ],
+                "url": {
+                  "raw": "https://api.kirim.email/v3/list",
+                  "protocol": "https",
+                  "host": [
+                    "api",
+                    "kirim",
+                    "email"
+                  ],
+                  "path": [
+                    "v3",
+                    "list"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "CF-RAY",
+                  "value": "41896be1cd776fd8-SIN",
+                  "name": "CF-RAY",
+                  "description": "Custom header"
+                },
+                {
+                  "key": "Cf-Railgun",
+                  "value": "d28745ef15 99.99 0.088402 0030 5f99",
+                  "name": "Cf-Railgun",
+                  "description": "Custom header"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive",
+                  "name": "Connection",
+                  "description": "Options that are desired for the connection"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "gzip",
+                  "name": "Content-Encoding",
+                  "description": "The type of encoding used on the data."
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=UTF-8",
+                  "name": "Content-Type",
+                  "description": "The mime type of this content"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 10 May 2018 03:46:54 GMT",
+                  "name": "Date",
+                  "description": "The date and time that the message was sent"
+                },
+                {
+                  "key": "Expect-CT",
+                  "value": "max-age=604800, report-uri=\"https://report-uri.cloudflare.com/cdn-cgi/beacon/expect-ct\"",
+                  "name": "Expect-CT",
+                  "description": "Custom header"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare",
+                  "name": "Server",
+                  "description": "A name for the server"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=15552000; includeSubDomains; preload",
+                  "name": "Strict-Transport-Security",
+                  "description": "A HSTS Policy informing the HTTP client how long to cache the HTTPS only policy and whether this applies to subdomains."
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked",
+                  "name": "Transfer-Encoding",
+                  "description": "The form of encoding used to safely transfer the entity to the user. Currently defined methods are: chunked, compress, deflate, gzip, identity."
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff",
+                  "name": "X-Content-Type-Options",
+                  "description": "The only defined value, \"nosniff\", prevents Internet Explorer from MIME-sniffing a response away from the declared content-type"
+                }
+              ],
+              "cookie": [
+                {
+                  "expires": "Invalid Date",
+                  "httpOnly": true,
+                  "domain": "kirim.email",
+                  "path": "/",
+                  "secure": true,
+                  "value": "d8de87287f3d66437772197a80c99236b1507453844",
+                  "key": "__cfduid"
+                }
+              ],
+              "body": "{\n    \"code\": 200,\n    \"status\": \"success\",\n    \"data\": [\n        {\n            \"id\": \"1\",\n            \"name\": \"Tes\",\n            \"slug\": \"test\"\n        }\n    ],\n    \"count\": 1,\n    \"total_page\": 1,\n    \"offset\": 0,\n    \"message\": \"Get All List\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get By ID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/list/{{list_id}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "list",
+                "{{list_id}}"
+              ]
+            },
+            "description": "The method gets a list based on the list Id provided. You can get all list Ids using the Get all List method."
+          },
+          "response": []
+        },
+        {
+          "name": "Create List",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "example list",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/list",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "list"
+              ]
+            },
+            "description": "The method lets you create a list. You must pass the name of the list in order to create one. The method returns the list created along with its Id. You can use the Id to retrieve the list in the future."
+          },
+          "response": []
+        },
+        {
+          "name": "Update List",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "example list",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/list/{{list_id}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "list",
+                "{{list_id}}"
+              ]
+            },
+            "description": "You can use the method to update the name of a list. You must pass the new name that you want to update to."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete List",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/list/{{list_id}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "list",
+                "{{list_id}}"
+              ]
+            },
+            "description": "The method lets you delete a list by its Id. You must pass the Id of the method that you want to delete."
+          },
+          "response": []
+        }
+      ],
+      "description": "You can use the List methods to manage lists."
+    },
+    {
+      "name": "Broadcast",
+      "item": [
+        {
+          "name": "Get All Broadcasts",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              },
+              {
+                "key": "Offset",
+                "value": "0",
+                "description": "(Optional) Data is limited by 100, change the offset to change the page",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/broadcast",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "broadcast"
+              ]
+            },
+            "description": "The method lets you get all broadcasts and their details. To format the response you receive, see **Support Query Parameters**."
+          },
+          "response": []
+        },
+        {
+          "name": "Get By Broadcast GUID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "type": "text",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "type": "text",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "type": "text",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/broadcast/{{broadcast_guid}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "broadcast",
+                "{{broadcast_guid}}"
+              ]
+            },
+            "description": "The method lets you get a broadcast by the GUID. You can get the list of all available broadcasts using the Get all Broadcasts method."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Broadcast by GUID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Untitled",
+                  "type": "text"
+                },
+                {
+                  "key": "sender",
+                  "value": "noreply@kirim.email",
+                  "type": "text"
+                },
+                {
+                  "key": "messages[0][subject]",
+                  "value": "Subject",
+                  "type": "text"
+                },
+                {
+                  "key": "messages[0][content]",
+                  "value": "<body>html content</body>",
+                  "description": "Disallow JS, Disallow external CSS",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/broadcast/{{broadcast_guid}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "broadcast",
+                "{{broadcast_guid}}"
+              ]
+            },
+            "description": "The method lets you update a broadcast. You can update the title, sender, subject, and the content of the broadcast message using this method.\n\n> **Note:** If the current broadcast is of type SPLIT, then you need to add all messages. If you add only one message, then the type will be SINGLE. The message sent must always be equal to the current Broadcast Message count."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Broadcast By GUID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/broadcast/{{broadcast_guid}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "broadcast",
+                "{{broadcast_guid}}"
+              ]
+            },
+            "description": "The method lets you delete a broadcast based on the GUID."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Broadcast",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Untitled",
+                  "type": "text"
+                },
+                {
+                  "key": "sender",
+                  "value": "noreply@kirim.email",
+                  "type": "text"
+                },
+                {
+                  "key": "messages[0][subject]",
+                  "value": "Subject",
+                  "type": "text"
+                },
+                {
+                  "key": "messages[0][content]",
+                  "value": "<body>html content</body>",
+                  "description": "Disallow JS, Disallow external CSS",
+                  "type": "text"
+                },
+                {
+                  "key": "send_at",
+                  "value": "2018-12-30 00:00:00",
+                  "type": "text"
+                },
+                {
+                  "key": "list",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/broadcast/",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "broadcast",
+                ""
+              ]
+            },
+            "description": "The method lets you create a broadcast message. To create a broadcast message, you must enter the title, sender email, the mail lists you want to send the message to, and the messages. You can specify the timestamp when you want to send the broadcast message.\n\n> **Note:** The message contains the subject and content. You can send a maximum of 3 messages."
+          },
+          "response": []
+        }
+      ],
+      "description": "The Broadcast methods let you manage broadcast messages. You can use these methods to view, create, update, and delete broadcasts. You must need the GUID of a broadcast to update or delete it. You can get the GUIDs of all available broadcasts using the **Get all Broadcast** method."
+    },
+    {
+      "name": "Subscriber",
+      "item": [
+        {
+          "name": "Get All Subscribers",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var CryptoJS = require(\"crypto-js\");",
+                  "var time_stamp = Math.round(+new Date()/1000);",
+                  "unix_timestamp = time_stamp",
+                  "pm.environment.set(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = pm.environment.get(\"username\")+\"::\"+",
+                  "    pm.environment.get(\"token\")+\"::\"+pm.environment.get(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "const hash = CryptoJS.HmacSHA256(toHash, pm.environment.get(\"token\")).toString();",
+                  "pm.environment.set(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Username"
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Generated token"
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}"
+              },
+              {
+                "key": "Offset",
+                "value": "0",
+                "description": "(Optional) Data is limited by 100, change the offset to change the page",
+                "disabled": true
+              },
+              {
+                "key": "List-Id",
+                "value": "1",
+                "description": "(Optional) Filter by list",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/subscriber/",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "subscriber",
+                ""
+              ]
+            },
+            "description": "The method gets a list of all subscriber and their details. To format the response you receive, see **Support Query Parameters**.\n\nEndFragment"
+          },
+          "response": [
+            {
+              "name": "Get All Subscribers",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Auth-Id",
+                    "value": "{{username}}",
+                    "description": "Username"
+                  },
+                  {
+                    "key": "Auth-Token",
+                    "value": "{{generated_token}}",
+                    "description": "Generated token"
+                  },
+                  {
+                    "key": "Timestamp",
+                    "value": "{{$timestamp}}"
+                  },
+                  {
+                    "key": "Offset",
+                    "value": "0",
+                    "description": "(Optional) Data is limited by 100, change the offset to change the page",
+                    "disabled": true
+                  },
+                  {
+                    "key": "List-Id",
+                    "value": "1",
+                    "description": "(Optional) Filter by list",
+                    "disabled": true
+                  }
+                ],
+                "url": {
+                  "raw": "https://api.ikn01.kirimemail.com/v3/subscriber/",
+                  "protocol": "https",
+                  "host": [
+                    "api",
+                    "ikn01",
+                    "kirimemail",
+                    "com"
+                  ],
+                  "path": [
+                    "v3",
+                    "subscriber",
+                    ""
+                  ]
+                }
+              },
+              "_postman_previewlanguage": null,
+              "header": null,
+              "cookie": [],
+              "body": null
+            }
+          ]
+        },
+        {
+          "name": "Get By Subscriber ID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var CryptoJS = require(\"crypto-js\");",
+                  "var time_stamp = Math.round(+new Date()/1000);",
+                  "unix_timestamp = time_stamp",
+                  "pm.environment.set(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = pm.environment.get(\"username\")+\"::\"+",
+                  "    pm.environment.get(\"token\")+\"::\"+pm.environment.get(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "const hash = CryptoJS.HmacSHA256(toHash, pm.environment.get(\"token\")).toString();",
+                  "pm.environment.set(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/subscriber/{{subscriber_id}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "subscriber",
+                "{{subscriber_id}}"
+              ]
+            },
+            "description": "The method lets you get a subscriber by the ID. You can get the IDs of all subscribers using the Get All Subscriber method."
+          },
+          "response": []
+        },
+        {
+          "name": "Get By Subscriber by Email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var CryptoJS = require(\"crypto-js\");",
+                  "var time_stamp = Math.round(+new Date()/1000);",
+                  "unix_timestamp = time_stamp",
+                  "pm.environment.set(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = pm.environment.get(\"username\")+\"::\"+",
+                  "    pm.environment.get(\"token\")+\"::\"+pm.environment.get(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "const hash = CryptoJS.HmacSHA256(toHash, pm.environment.get(\"token\")).toString();",
+                  "pm.environment.set(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/subscriber/email/{{subscriber_email}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "subscriber",
+                "email",
+                "{{subscriber_email}}"
+              ]
+            },
+            "description": "StartFragment\n\nThe method lets you get a subscriber by the subscriber email. You can get the emails of all subscribers using the Get All Subscriber method.\n\nEndFragment"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Subscriber",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var CryptoJS = require(\"crypto-js\");",
+                  "var time_stamp = Math.round(+new Date()/1000);",
+                  "unix_timestamp = time_stamp",
+                  "pm.environment.set(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = pm.environment.get(\"username\")+\"::\"+",
+                  "    pm.environment.get(\"token\")+\"::\"+pm.environment.get(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "const hash = CryptoJS.HmacSHA256(toHash, pm.environment.get(\"token\")).toString();",
+                  "pm.environment.set(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "lists",
+                  "value": "19",
+                  "description": "List ID",
+                  "type": "text"
+                },
+                {
+                  "key": "full_name",
+                  "value": "Example",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "example@kirim.email",
+                  "type": "text"
+                },
+                {
+                  "key": "fields[no_hp]",
+                  "value": "+628123456789",
+                  "type": "text"
+                },
+                {
+                  "key": "fields[alamat]",
+                  "value": "Indonesia",
+                  "type": "text"
+                },
+                {
+                  "key": "tags",
+                  "value": "new tag, test tag",
+                  "description": "tags, separated by comma",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/subscriber/",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "subscriber",
+                ""
+              ]
+            },
+            "description": "The method lets you create a subscriber in a list. You must provide the list Id to add the subscriber to the list. To get all mailing lists, use the method **Get all Lists**."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Subscriber",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var CryptoJS = require(\"crypto-js\");",
+                  "var time_stamp = Math.round(+new Date()/1000);",
+                  "unix_timestamp = time_stamp",
+                  "pm.environment.set(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = pm.environment.get(\"username\")+\"::\"+",
+                  "    pm.environment.get(\"token\")+\"::\"+pm.environment.get(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "const hash = CryptoJS.HmacSHA256(toHash, pm.environment.get(\"token\")).toString();",
+                  "pm.environment.set(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "example.kirimemail@gmail.com",
+                  "type": "text"
+                },
+                {
+                  "key": "tags",
+                  "value": "new tags, test tag",
+                  "description": "tags, separated by comma",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/subscriber/{{subscriber_id}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "subscriber",
+                "{{subscriber_id}}"
+              ]
+            },
+            "description": "The method lets you update the email ID and tags of the subscriber using the ID. You must passs the subscriber ID in the path to update the subscriber."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Subscriber by Email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var CryptoJS = require(\"crypto-js\");",
+                  "var time_stamp = Math.round(+new Date()/1000);",
+                  "unix_timestamp = time_stamp",
+                  "pm.environment.set(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = pm.environment.get(\"username\")+\"::\"+",
+                  "    pm.environment.get(\"token\")+\"::\"+pm.environment.get(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "const hash = CryptoJS.HmacSHA256(toHash, pm.environment.get(\"token\")).toString();",
+                  "pm.environment.set(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "example.kirimemail@gmail.com",
+                  "type": "text"
+                },
+                {
+                  "key": "tags",
+                  "value": "new tags, test tag",
+                  "description": "tags, separated by comma",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/subscriber/email/{{subscriber_email}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "subscriber",
+                "email",
+                "{{subscriber_email}}"
+              ]
+            },
+            "description": "The method lets you update the email ID and tags of the subscriber using the subscriber email. You must passs the subscriber email in the path to update the subscriber."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete By Subscriber ID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var CryptoJS = require(\"crypto-js\");",
+                  "var time_stamp = Math.round(+new Date()/1000);",
+                  "unix_timestamp = time_stamp",
+                  "pm.environment.set(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = pm.environment.get(\"username\")+\"::\"+",
+                  "    pm.environment.get(\"token\")+\"::\"+pm.environment.get(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "const hash = CryptoJS.HmacSHA256(toHash, pm.environment.get(\"token\")).toString();",
+                  "pm.environment.set(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/subscriber/{{subscriber_id}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "subscriber",
+                "{{subscriber_id}}"
+              ]
+            },
+            "description": "The method lets you delete the subscriber using the subscriber ID and the list ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete By Subscriber by Email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var CryptoJS = require(\"crypto-js\");",
+                  "var time_stamp = Math.round(+new Date()/1000);",
+                  "unix_timestamp = time_stamp",
+                  "pm.environment.set(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = pm.environment.get(\"username\")+\"::\"+",
+                  "    pm.environment.get(\"token\")+\"::\"+pm.environment.get(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "const hash = CryptoJS.HmacSHA256(toHash, pm.environment.get(\"token\")).toString();",
+                  "pm.environment.set(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/subscriber/email/{{subscriber_email}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "subscriber",
+                "email",
+                "{{subscriber_email}}"
+              ]
+            },
+            "description": "The method lets you delete the subscriber using the subscriber email and the list ID."
+          },
+          "response": []
+        }
+      ],
+      "description": "The Subscriber methods let you manage subscribers. You can view all subscribers, get a subscriber, create a subscriber, update a subscriber, and delete a subscriber. You can use the subscriber ID or email to view, update, or delete them."
+    },
+    {
+      "name": "Form",
+      "item": [
+        {
+          "name": "Get All Forms",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              },
+              {
+                "key": "Offset",
+                "value": "0",
+                "description": "(Optional) Data is limited by 100, change the offset to change the page",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/form",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "form"
+              ]
+            },
+            "description": "The method lets you get all forms and their details. To format the response you receive, see **Support Query Parameters**."
+          },
+          "response": []
+        },
+        {
+          "name": "Get By Form ID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/form/{{form_id}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "form",
+                "{{form_id}}"
+              ]
+            },
+            "description": "The method lets you get a specific form by its ID. To get all forms and their IDs, you must use the method **Get all Forms**."
+          },
+          "response": []
+        },
+        {
+          "name": "Get By Form URL",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/form/url/{{form_url}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "form",
+                "url",
+                "{{form_url}}"
+              ]
+            },
+            "description": "The method lets you get a specific form by its URL. To get all forms and their URLs, you must use the method **Get all Forms**."
+          },
+          "response": []
+        }
+      ],
+      "description": "The Form methods let you manage all forms in the system. You can use the methods to view all forms or specific forms by ID or URL."
+    },
+    {
+      "name": "Landing Page",
+      "item": [
+        {
+          "name": "Get All Landing Pages",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              },
+              {
+                "key": "Offset",
+                "value": "0",
+                "description": "(Optional) Data is limited by 100, change the offset to change the page",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/landingpage",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "landingpage"
+              ]
+            },
+            "description": "The method lets you get all landing pages. To format the response you receive, see **Support Query Parameters**."
+          },
+          "response": []
+        },
+        {
+          "name": "Get By Landing Page ID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/landingpage/{{landing_page_id}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "landingpage",
+                "{{landing_page_id}}"
+              ]
+            },
+            "description": "The method lets you get a landing page by the page ID. To get all landing pages and their IDs, you can use the method **Get all Landing Pages**."
+          },
+          "response": []
+        },
+        {
+          "name": "Get By Landing Page URL",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/landingpage/url/{{landing_page_url}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "landingpage",
+                "url",
+                "{{landing_page_url}}"
+              ]
+            },
+            "description": "The method lets you get a landing page by the page URL. To get all landing pages and their URLs, you can use the method **Get all Landing Pages**."
+          },
+          "response": []
+        }
+      ],
+      "description": "The Landing Page methods let you view all landing pages in the system. You can view all landing pages, or get specific landing pages by ID or URL."
+    },
+    {
+      "name": "Subscriber Field",
+      "item": [
+        {
+          "name": "Get All Subscriber Fields",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              },
+              {
+                "key": "Offset",
+                "value": "0",
+                "description": "(Optional) Data is limited by 100, change the offset to change the page",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/subscriber_field",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "subscriber_field"
+              ]
+            },
+            "description": "The method lets you get all subscriber fields and their details. To format the response you receive, see **Support Query Parameters**."
+          },
+          "response": []
+        },
+        {
+          "name": "Get By Subscriber Field ID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/subscriber_field/{{subscriber_field_id}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "subscriber_field",
+                "{{subscriber_field_id}}"
+              ]
+            },
+            "description": "The method lets you get a subscriber field by the ID. To get all subscriber fields and their IDs, you can use the method **Get all Subscriber Fields**."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Subscriber Field",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "type",
+                  "value": "textarea",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "full address",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/subscriber_field",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "subscriber_field"
+              ]
+            },
+            "description": "The method lets you create a new subscriber field. To create a field, you must pass the type of the subscriber field and its name."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Subscriber Field",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "type",
+                  "value": "textarea",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "full address",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/subscriber_field/{{subscriber_field_id}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "subscriber_field",
+                "{{subscriber_field_id}}"
+              ]
+            },
+            "description": "The method lets you update a subscriber field. You can update the type and name of the subscriber field."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Subscriber Field",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token."
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started."
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made."
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "type",
+                  "value": "text",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "name",
+                  "value": "Full Address 2nd",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.kirim.email/v3/subscriber_field/{{subscriber_field_id}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "subscriber_field",
+                "{{subscriber_field_id}}"
+              ]
+            },
+            "description": "The method lets you delete a subscriber field by its ID."
+          },
+          "response": []
+        }
+      ],
+      "description": "The Subscriber Field methods let you manage subscriber fields in the system. You use the methods to view, create, update, or delete subscriber fields."
+    },
+    {
+      "name": "New Automation",
+      "item": [
+        {
+          "name": "Get External Trigger",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "{{username}}",
+                "description": "Enter the unique identifier of the user that was used to generate the token.",
+                "type": "text"
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{generated_token}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started.",
+                "type": "text"
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made.",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/newautomation",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "newautomation"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get External Trigger Form Data",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "User_id",
+                "description": "Enter the unique identifier of the user that was used to generate the token.",
+                "type": "text"
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{$randomUUID}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started.",
+                "type": "text"
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made.",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/newautomation/form_data/{{automation_api_token}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "newautomation",
+                "form_data",
+                "{{automation_api_token}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get External Trigger Action",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var time_stamp = Math.floor(Date.now() / 1000)",
+                  "unix_timestamp = time_stamp",
+                  "postman.setEnvironmentVariable(\"unix_timestamp\", unix_timestamp);",
+                  "var toHash = postman.getEnvironmentVariable(\"username\")+\"::\"+",
+                  "    postman.getEnvironmentVariable(\"token\")+\"::\"+postman.getEnvironmentVariable(\"unix_timestamp\")",
+                  "console.log(toHash)",
+                  "var hash = CryptoJS.HmacSHA256(toHash,postman.getEnvironmentVariable(\"token\"))",
+                  "postman.setEnvironmentVariable(\"generated_token\",hash.toString(CryptoJS.enc.Hex))"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Auth-Id",
+                "value": "User_id",
+                "description": "Enter the unique identifier of the user that was used to generate the token.",
+                "type": "text"
+              },
+              {
+                "key": "Auth-Token",
+                "value": "{{$randomUUID}}",
+                "description": "Enter the authorization token required to access the API. For more information, see the Authentication section of Getting Started.",
+                "type": "text"
+              },
+              {
+                "key": "Timestamp",
+                "value": "{{$timestamp}}",
+                "description": "The UNIX timestamp of the time when the request was made.",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://api.kirim.email/v3/newautomation/action/{{automation_api_token}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "kirim",
+                "email"
+              ],
+              "path": [
+                "v3",
+                "newautomation",
+                "action",
+                "{{automation_api_token}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

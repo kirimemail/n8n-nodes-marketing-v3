@@ -1,0 +1,56 @@
+{
+	"name": "@kirimemail/n8n-nodes-marketing-v3",
+	"version": "0.1.0",
+	"description": "KIRIM.EMAIL marketing automation nodes for n8n",
+	"license": "MIT",
+	"homepage": "https://kirim.email",
+	"keywords": [
+        "kirimemail",
+        "n8n",
+		"n8n-community-node-package",
+        "email marketing",
+        "marketing automation",
+        "email campaign",
+        "email list management"
+	],
+	"author": {
+		"name": "Gamal Abdul Nasser",
+		"email": "gamalan@kirim.email"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/kirimemail/n8n-nodes-marketing-v3.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"release": "n8n-node release",
+		"prepublishOnly": "npm run build"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/KirimEmailMarketingApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/KirimEmailMarketing/KirimEmailMarketing.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "*",
+		"eslint": "9.32.0",
+		"prettier": "3.6.2",
+		"release-it": "^19.0.4",
+		"typescript": "5.9.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
